@@ -16,6 +16,10 @@ from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
+EMBEDDING_DIMENSIONS = 768
+CHUNK_TOKENS = 300
+CHUNK_OVERLAP_TOKENS = 50
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
@@ -158,21 +162,21 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Use a reliable local SMTP sink (Mailhog) in development, SMTP in production
 if DEBUG:
-    print("Using development email settings", file=sys.stderr)
+    # print("Using development email settings", file=sys.stderr)
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = os.getenv('DEV_EMAIL_HOST', 'smtp.gmail.com')
-    print("email host:", EMAIL_HOST, file=sys.stderr)
+    # print("email host:", EMAIL_HOST, file=sys.stderr)
     EMAIL_PORT = int(os.getenv('DEV_EMAIL_PORT', '587'))
-    print("email port:", EMAIL_PORT, file=sys.stderr)
+    # print("email port:", EMAIL_PORT, file=sys.stderr)
     EMAIL_USE_TLS = True
     EMAIL_HOST_USER = os.getenv('DEV_EMAIL_USER', 'test')
-    print("email host user:", EMAIL_HOST_USER, file=sys.stderr)
+    # print("email host user:", EMAIL_HOST_USER, file=sys.stderr)
     EMAIL_HOST_PASSWORD = os.getenv('DEV_EMAIL_PASSWORD', '')
-    print("email host password:", EMAIL_HOST_PASSWORD, file=sys.stderr)
+    # print("email host password:", EMAIL_HOST_PASSWORD, file=sys.stderr)
     DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@mizan.local')
-    print("default from email:", DEFAULT_FROM_EMAIL, file=sys.stderr)
+    # print("default from email:", DEFAULT_FROM_EMAIL, file=sys.stderr)
 
-    print("default from email:", EMAIL_BACKEND, file=sys.stderr)
+    # print("default from email:", EMAIL_BACKEND, file=sys.stderr)
 # else:
 #     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 #     EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')

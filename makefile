@@ -7,9 +7,10 @@ build:
 	docker compose   build
 
 down:
-	docker compose  down -v
+	docker compose  down
 
 clean: down
 	docker compose down --rmi all
 
 re : clean all
+.PHONY: all up build 

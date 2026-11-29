@@ -1,8 +1,11 @@
+#utils.py
 import fitz  # PyMuPDF
 
 import fitz
 import pytesseract
 from PIL import Image
+from sentence_transformers import SentenceTransformer
+
 
 
 def extract_text_from_pdf(file_path):
@@ -31,3 +34,36 @@ def ocr_page(page):
     img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
 
     return pytesseract.image_to_string(img)
+
+def chunk_text(text, chunk_size=1000, overlap=200):
+    words = text.split()
+
+    chunks = []
+
+    start = 0
+    chunk_index = 0
+
+    while start < len(words):
+        end = start + chunk_size
+
+        chunk = " ".join(words[start:end])
+
+        chunks.append({
+            "content": chunk,
+            "chunk_index": chunk_index,
+        })
+
+        chunk_index += 1
+
+        start = end - overlap
+
+    return chunks
+
+
+# embedding_model = SentenceTransformer(
+#     "all-MiniLM-L6-v2"
+# )
+
+
+# def generate_embedding(text):
+#     return embedding_model.encode(text).tolist()

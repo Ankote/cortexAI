@@ -1,7 +1,7 @@
 services:
 
   db:
-    image: postgres:15
+    image: pgvector/pgvector:pg16
     env_file: .env
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -35,8 +35,11 @@ services:
     volumes:
       - ./backend:/app
       - media_data:/app/media
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       - db
+      
 volumes:
   postgres_data:
   media_data:
+  hf_cache:

@@ -1,2 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Django
+staticfiles/
+media/
+
+# Environment
 .env
-./backend/venv
+venv/
+.venv/git rm -r --cached --ignore-unmatch backend/
