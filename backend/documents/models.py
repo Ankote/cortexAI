@@ -1,7 +1,6 @@
 from django.db import models
 from django.conf import settings
-from accounts.models import User
-from pgvector.django import VectorField
+from pgvector.django import VectorField, HnswIndex
 
 
 class Document(models.Model):
@@ -65,11 +64,19 @@ class DocumentChunk(models.Model):
 
     class Meta:
         ordering = ["chunk_index"]
-
         constraints = [
-            models.UniqueConstraint(
-                fields=["document", "chunk_index"],
-                name="unique_document_chunk"
+                models.UniqueConstraint(
+                    fields=["document", "chunk_index"],
+                    name="unique_document_chunk"
+                )
+            ]
+        indexes = [
+            HnswIndex(
+                name="chunk_embedding_hnsw_idx",
+                fields=["embedding"],
+                m=16,
+                ef_construction=64,
+                opclasses=["vector_cosine_ops"],
             )
         ]
 

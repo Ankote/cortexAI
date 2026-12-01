@@ -1,13 +1,17 @@
-import logging
-
+# views.py
 from rest_framework import generics, permissions
-
 from .models import Document
 from .serializers import DocumentSerializer
 from .services import process_document
 
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-logger = logging.getLogger(__name__)
+from .retrieval import retrieve
+from .serializers import SearchRequestSerializer, AskRequestSerializer
+from .generation import answer_question
+
+
 
 
 class DocumentUploadView(generics.CreateAPIView):
@@ -49,3 +53,36 @@ class DocumentDeleteView(generics.DestroyAPIView):
         return Document.objects.filter(
             owner=self.request.user
         )
+
+
+class SearchView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        serializer = SearchRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        query = serializer.validated_data['query']
+        k = serializer.validated_data['k']
+
+        chunks = retrieve(query, request.user, k)
+        return Response([
+            {
+                "document_id": chunk.document_id,
+                "document_title": chunk.document.title,
+                "page": chunk.page_start,
+                "distance": round(chunk.distance, 3),
+                "content": chunk.content,
+            }
+            for chunk in chunks
+        ])
+    
+class AskView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        serializer = AskRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        question = serializer.validated_data['question']
+        result = answer_question(question, request.user)
+        return Response(result)
+

@@ -20,6 +20,8 @@ EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
 EMBEDDING_DIMENSIONS = 768
 CHUNK_TOKENS = 300
 CHUNK_OVERLAP_TOKENS = 50
+RETRIEVAL_MAX_DISTANCE = 0.4
+LLM_PROVIDER = "fake"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
@@ -47,12 +49,15 @@ INSTALLED_APPS = [
     "documents",
     # third-party apps
     "rest_framework",
+    "django.contrib.postgres",
+    
 ]
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",\
     ),
+    "DEFAULT_THROTTLE_RATES": {"ask": "20/hour"},
 }
 
 SIMPLE_JWT = {
