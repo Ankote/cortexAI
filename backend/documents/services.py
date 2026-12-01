@@ -57,6 +57,3 @@ def process_document(document_id):
         document.error_message = str(e)[:500]
         logger.exception("Failed to process document %s", document_id)
         document.save(update_fields=["status", "error_message"])
-
-
-
