@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
-import sys
+import os
 from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,7 +21,11 @@ EMBEDDING_DIMENSIONS = 768
 CHUNK_TOKENS = 300
 CHUNK_OVERLAP_TOKENS = 50
 RETRIEVAL_MAX_DISTANCE = 0.4
-LLM_PROVIDER = "fake"
+
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "fake")
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
+LLM_MODEL = os.environ.get("LLM_MODEL", "")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
