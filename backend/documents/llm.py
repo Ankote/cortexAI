@@ -1,3 +1,7 @@
+import json
+import urllib.error
+import urllib.request
+
 from django.conf import settings
 
 
@@ -6,4 +10,34 @@ def call_llm(system, prompt):
     if settings.LLM_PROVIDER == "fake":
         return "This is a fake answer. It uses source [1]."
 
-    raise NotImplementedError("Real LLM not connected yet.")
+    if settings.LLM_PROVIDER != "openai_compatible":
+        raise ValueError(f"Unknown LLM_PROVIDER: {settings.LLM_PROVIDER}")
+
+    url = f"{settings.LLM_BASE_URL}/chat/completions"
+    payload = {
+        "model": settings.LLM_MODEL,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {settings.LLM_API_KEY}",
+            "Content-Type": "application/json",
+            "User-Agent": "cortexai/1.0",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"LLM request failed ({error.code}): {detail}") from error
+
+    return data["choices"][0]["message"]["content"]
