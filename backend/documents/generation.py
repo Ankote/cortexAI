@@ -38,25 +38,14 @@ NO_ANSWER = "I don't know based on your documents."
 
 
 def answer_question(question, user, k=5):
-    # TODO 1: get the chunks with retrieve(), as a list
     chunks = list(retrieve(question, user, k))
-
-    # TODO 2: keep only the relevant chunks
+    
     relevant = select_relevant(chunks)
-
-    # TODO 3: if there are none, return the "no answer" result
-    # WITHOUT calling the LLM:
-    # {"answer": NO_ANSWER, "sources": []}
     if not relevant:
         return {"answer": NO_ANSWER, "sources": []}
 
     prompt = build_prompt(question, relevant)
     answer = call_llm(SYSTEM_RULES, prompt)
-
-    # TODO 4: return {"answer": answer, "sources": [...]}
-    # Each source is a dict with:
-    # number, document_id, document_title, page, distance
-    # The number starts at 1, in the same order as in the prompt.
     sources = [
     {
         "number": number,
