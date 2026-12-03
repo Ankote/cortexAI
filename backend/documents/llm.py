@@ -1,8 +1,11 @@
 import json
 import urllib.error
 import urllib.request
-
 from django.conf import settings
+
+
+class LLMError(Exception):
+    """The LLM call failed: network, quota, bad key, or a blocked answer."""
 
 
 def call_llm(system, prompt):
@@ -36,8 +39,13 @@ def call_llm(system, prompt):
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             data = json.loads(response.read())
+        content = data["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"LLM request failed ({error.code}): {detail}") from error
+        raise LLMError(f"LLM request failed ({error.code}): {detail}") from error
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError) as error:
+        raise LLMError("LLM request failed or returned an unexpected answer") from error
 
-    return data["choices"][0]["message"]["content"]
+    if not content:
+        raise LLMError("The LLM returned no text.")
+    return content
