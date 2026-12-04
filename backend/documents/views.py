@@ -100,10 +100,6 @@ class AskView(APIView):
         serializer.is_valid(raise_exception=True)
         question = serializer.validated_data["question"]
 
-        # try to get the answer; if LLMError happens:
-        #   log it with logger.exception (user id only, never the question text)
-        #   return a Response with {"detail": "The answer service is temporarily unavailable. Please try again."}
-        #   and status=503
         try:
             result = answer_question(question, request.user)
             return Response(result)
