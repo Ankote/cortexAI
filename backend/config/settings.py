@@ -21,11 +21,14 @@ EMBEDDING_DIMENSIONS = 768
 CHUNK_TOKENS = 300
 CHUNK_OVERLAP_TOKENS = 50
 RETRIEVAL_MAX_DISTANCE = 0.5
+MAX_UPLOAD_SIZE_MB = 20
+MAX_PDF_PAGES = 200
 
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "fake")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
