@@ -32,10 +32,18 @@ class UploadValidationTest(APITestCase):
         file = SimpleUploadedFile(name, content, content_type="application/pdf")
         return self.client.post(self.url, {"title": "test", "file": file}, format="multipart")
 
+    def test_valid_pdf_is_accepted(self, mock_process):
+        response = self.upload("ok.pdf", make_pdf_bytes(pages=1))
+        self.assertEqual(response.status_code, 201, response.data)
+        mock_process.assert_called_once()           # processing started
+
     @override_settings(MAX_PDF_PAGES=2)
-    def test_valid_pdf_is_accepted(self, _mock):
-        response = self.upload("ok.pdf", make_pdf_bytes())
-        self.assertEqual(response.status_code, 201)
+    def test_too_many_pages_is_rejected(self, mock_process):
+        response = self.upload("big.pdf", make_pdf_bytes(pages=3))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("file", response.data)
+        mock_process.assert_not_called()
+
 
     def test_text_renamed_to_pdf_is_rejected(self, mock_process):
         response = self.upload("fake.pdf", b"hello")
@@ -51,8 +59,4 @@ class UploadValidationTest(APITestCase):
         self.client.force_authenticate(user=None)
         response = self.upload("ok.pdf", make_pdf_bytes())
         self.assertEqual(response.status_code, 401)
-    
-    @override_settings(MAX_PDF_PAGES=2)
-    def test_too_many_pages_is_rejected(self, _mock):
-        response = self.upload("big.pdf", make_pdf_bytes(pages=3))
-        self.assertEqual(response.status_code, 400)
+        
