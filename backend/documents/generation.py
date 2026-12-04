@@ -10,6 +10,11 @@ SYSTEM_RULES = (
     "Do not use outside knowledge."
 )
 
+def is_refusal(answer):
+    def normalize(text):
+        return text.strip().lower().replace("’", "'").rstrip(".")
+
+    return normalize(answer) == normalize(NO_ANSWER)
 
 def build_sources(chunks):
     """Turn chunks into numbered text blocks."""
@@ -46,6 +51,9 @@ def answer_question(question, user, k=5):
 
     prompt = build_prompt(question, relevant)
     answer = call_llm(SYSTEM_RULES, prompt)
+    if is_refusal(answer):
+        answer = NO_ANSWER
+        return {"answer": answer, "sources": []}
     sources = [
     {
         "number": number,
