@@ -21,6 +21,10 @@
 4. You get a short answer with numbered citations `[1] [2]`. Each citation points to the document title and page.
 5. If the documents do not contain the answer, the app says so instead of guessing.
 
+## Demo
+
+![CortexAI demo: upload a PDF, ask a question, get an answer with citations](docs/demo.gif)
+
 ## How it works
 
 ```
