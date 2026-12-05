@@ -1,5 +1,8 @@
 # CortexAI
-
+<p align="center">
+  <img src="frontend/public/logo-mark.svg" width="88" alt="CortexAI logo">
+</p>
+<h1 align="center">CortexAI</h1>
 A document question-answering backend built on Retrieval-Augmented Generation (RAG). Users upload PDFs, then ask questions and receive answers grounded in their own documents, with numbered sources that point to the document and page.
 
 The RAG pipeline is written directly in Python (no LangChain or LlamaIndex), so every stage is visible and testable: extraction, chunking, embedding, vector search, prompt building and answer generation.
