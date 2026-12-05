@@ -35,7 +35,7 @@ LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-^5t_7vtec@#(g9#g*#zfs73$ugd!ujqz1v*c@+46f523fo5%)i'
-
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
@@ -62,17 +62,21 @@ INSTALLED_APPS = [
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",\
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    "DEFAULT_THROTTLE_RATES": {"ask": "20/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "ask": "20/hour",
+        "register": "10/hour",
+        },
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),   # change this
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      # change this
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=30),  
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      #
     "ROTATE_REFRESH_TOKENS": False,
     "BLACKLIST_AFTER_ROTATION": False,
 }
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -97,7 +101,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.debug",
-                "django.template.context_processors.request",   # 🔥 ADD THIS
+                "django.template.context_processors.request",   
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
