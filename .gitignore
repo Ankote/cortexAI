@@ -21,3 +21,8 @@ backend/documents/uploads/
 .env
 node_modules/
 frontend/dist/
+backend/media/
+backend/documents/uploads/
+.env
+node_modules/
+frontend/dist/
