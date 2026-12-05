@@ -1,8 +1,9 @@
-import json, time
+import json
+import time
 from pathlib import Path
-from documents.generation import select_relevant
+
+from documents.generation import answer_question, is_refusal, select_relevant
 from documents.retrieval import retrieve
-from documents.generation import answer_question
 
 GOLDEN_SET = Path(__file__).parent / "golden_set.json"
 
@@ -39,7 +40,8 @@ def evaluate(user, k=5, max_distance=None):
                 answered += 1
         else:
             unanswerable_total += 1
-            refused += 1 if not kept else 0
+            if not kept:
+                refused += 1
 
     return {
         "hit_rate": hits / answerable_total,
@@ -55,20 +57,15 @@ def evaluate_refusals(user, pause=5):
 
     for item in items:
         result = answer_question(item["question"], user)
-        answer = result["answer"].lower().replace("’", "'")
-        refused = "don't know" in answer
-        called_llm = called_llm = bool(result["sources"])
         results.append({
             "question": item["question"],
-            "called_llm": called_llm,
-            "refused": refused,
+            "refused": is_refusal(result["answer"]),
             "answer": result["answer"],
         })
+        time.sleep(pause)  # stay under the free tier rate limit
 
-        if called_llm:
-            time.sleep(pause)  # stay under the free tier rate limit
+    return results
 
-    return 
 
 def evaluate_answers(user, step=4, pause=5):
     items = [i for i in json.loads(GOLDEN_SET.read_text()) if i["answerable"]][::step]
@@ -76,23 +73,14 @@ def evaluate_answers(user, step=4, pause=5):
 
     for item in items:
         result = answer_question(item["question"], user)
-        #1: wrongly_refused = True if "don't know" is in the answer
-        wrongly_refused = bool("don't know" in result["answer"].lower().replace("’", "'"))
-
-        # 2: cited_pages = a sorted list of the different page numbers in result["sources"]
-        cited_pages = sorted(set(source["page"] for source in result["sources"]))
-
-        # 3: page_ok = True if any expected page of the item is in cited_pages
-        page_ok = any(page in cited_pages for page in item["expected_pages"])
+        cited_pages = sorted({source["page"] for source in result["sources"]})
 
         results.append({
             "question": item["question"],
-            "wrongly_refused": wrongly_refused,
-            "page_ok": page_ok,
+            "wrongly_refused": is_refusal(result["answer"]),
+            "page_ok": any(page in cited_pages for page in item["expected_pages"]),
             "answer": result["answer"],
         })
-
-        if result["sources"]:
-            time.sleep(pause)
+        time.sleep(pause)
 
     return results

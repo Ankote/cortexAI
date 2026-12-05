@@ -52,8 +52,7 @@ def answer_question(question, user, k=5):
     prompt = build_prompt(question, relevant)
     answer = call_llm(SYSTEM_RULES, prompt)
     if is_refusal(answer):
-        answer = NO_ANSWER
-        return {"answer": answer, "sources": []}
+        return {"answer": NO_ANSWER, "sources": []}
     sources = [
     {
         "number": number,
