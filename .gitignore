@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Django
+staticfiles/
+media/
+
+# Environment
+.env
+venv/
+.venv/git rm -r --cached --ignore-unmatch backend/backend/media/
+backend/documents/uploads/
+*.env
+.env
+node_modules/
+frontend/dist/
+backend/media/
+backend/documents/uploads/
+.env
+node_modules/
+frontend/dist/

@@ -1,0 +1,52 @@
+[
+    {"question": "Why do coastal cities have milder seasons?", "expected_pages": [3], "answerable": true},
+    {"question": "What is the capital of Japan?", "expected_pages": [], "answerable": false},
+  
+    {"question": "How long does a typical sleep cycle last?", "expected_pages": [1], "answerable": true},
+    {"question": "What kind of sleep is mostly lost when someone wakes up two hours early?", "expected_pages": [1], "answerable": true},
+    {"question": "Where does the brain move memories to during deep sleep?", "expected_pages": [1], "answerable": true},
+    {"question": "How many hours a day can newborns sleep?", "expected_pages": [1], "answerable": true},
+  
+    {"question": "According to legend, who discovered coffee?", "expected_pages": [2], "answerable": true},
+    {"question": "Why were European coffeehouses called penny universities?", "expected_pages": [2], "answerable": true},
+    {"question": "Which country is the largest coffee producer in the world?", "expected_pages": [2], "answerable": true},
+  
+    {"question": "What drives deep ocean currents?", "expected_pages": [3], "answerable": true},
+    {"question": "How does the Gulf Stream affect Western Europe?", "expected_pages": [3], "answerable": true},
+    {"question": "Why does absorbing carbon dioxide harm corals and shellfish?", "expected_pages": [3], "answerable": true},
+  
+    {"question": "How many kilometers of paved roads did the Roman Empire have?", "expected_pages": [4], "answerable": true},
+    {"question": "What layers made up a major Roman road?", "expected_pages": [4], "answerable": true},
+    {"question": "Why was the surface of a Roman road slightly curved?", "expected_pages": [4], "answerable": true},
+  
+    {"question": "Why does a B-tree need only a few steps even for a billion rows?", "expected_pages": [5], "answerable": true},
+    {"question": "What is the leftmost prefix rule for composite indexes?", "expected_pages": [5], "answerable": true},
+    {"question": "Which index type is recommended for full-text search and JSON data?", "expected_pages": [5], "answerable": true},
+    {"question": "What is the downside of adding many indexes to a table?", "expected_pages": [5], "answerable": true},
+  
+    {"question": "How many eggs can a queen bee lay in one day?", "expected_pages": [6], "answerable": true},
+    {"question": "What do young worker bees do?", "expected_pages": [6], "answerable": true},
+    {"question": "What does the angle of a waggle dance tell other bees?", "expected_pages": [6], "answerable": true},
+    {"question": "What is the only task of drone bees?", "expected_pages": [6], "answerable": true},
+  
+    {"question": "Where and when did Gutenberg develop his printing system?", "expected_pages": [7], "answerable": true},
+    {"question": "Where was block printing used before Gutenberg?", "expected_pages": [7], "answerable": true},
+    {"question": "Where do the words uppercase and lowercase come from?", "expected_pages": [7], "answerable": true},
+  
+    {"question": "What is the largest known volcano in the solar system?", "expected_pages": [8], "answerable": true},
+    {"question": "What determines whether a volcanic eruption is gentle or violent?", "expected_pages": [8], "answerable": true},
+    {"question": "How can large eruptions affect global temperatures?", "expected_pages": [8], "answerable": true},
+  
+    {"question": "Which two topics in the document mention the spread of Christianity or the Protestant Reformation?", "expected_pages": [4, 7], "answerable": true},
+    {"question": "Which historical inventions are said to have spread knowledge or ideas across Europe?", "expected_pages": [2, 4, 7], "answerable": true},
+    {"question": "Which pages discuss how the ocean or volcanoes influence climate?", "expected_pages": [3, 8], "answerable": true},
+  
+    {"question": "Who invented the first espresso machine?", "expected_pages": [], "answerable": false},
+    {"question": "How many hours of sleep should an adult get each night?", "expected_pages": [], "answerable": false},
+    {"question": "What is the height of Olympus Mons in kilometers?", "expected_pages": [], "answerable": false},
+    {"question": "How many books did Gutenberg print in his lifetime?", "expected_pages": [], "answerable": false},
+    {"question": "What is the default page size of a PostgreSQL B-tree index?", "expected_pages": [], "answerable": false},
+    {"question": "Which Roman emperor built the most roads?", "expected_pages": [], "answerable": false},
+    {"question": "How long does a worker bee live in winter?", "expected_pages": [], "answerable": false},
+    {"question": "Who won the 2022 FIFA World Cup?", "expected_pages": [], "answerable": false}
+  ]
