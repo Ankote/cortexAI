@@ -29,6 +29,10 @@ LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
+CELERY_TASK_ACKS_LATE = True            # a task is removed from the queue only after it finishes
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1   # one heavy task at a time per worker process
+CELERY_TASK_TIME_LIMIT = 15 * 60        # stop a task that runs for more than 15 minutes
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/

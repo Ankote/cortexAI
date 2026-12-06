@@ -38,6 +38,22 @@ services:
       - hf_cache:/root/.cache/huggingface
     depends_on:
       - db
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # no "ports": only other containers need it
+
+  worker:
+    build: ./backend       
+    command: celery -A config worker -l info --concurrency=1
+    env_file: .env              # same as backend
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./backend:/app          # copy the same volumes as your backend service
+      - media_data:/app/media   # see the warning below  
+  
       
 volumes:
   postgres_data:
