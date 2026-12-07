@@ -138,7 +138,7 @@ Registration and the ask endpoint are rate limited.
 
 ## Roadmap
 
-- [ ] Background ingestion with Celery + Redis
+- [done] Background ingestion with Celery + Redis
 - [ ] Larger evaluation set
 - [ ] Hybrid search or a reranker, only if the evaluation shows a real need
 - [ ] Deployment

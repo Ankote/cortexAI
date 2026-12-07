@@ -19,18 +19,14 @@ def process_document(document_id):
         chunks = chunk_pages(pages)
         if not chunks:
             raise ValueError("No chunks were created from the document pages.")
-        # 1: if there are no chunks, raise ValueError with a clear message
         if not pages:
             raise ValueError("No pages were extracted from the document.")
-        # 2: make the list of texts from `chunks`, and call embed_documents
         text_list = [chunk["content"] for chunk in chunks]
         vectors = embed_documents(text_list)
 
         
-        with transaction.atomic(): # we use transaction.atomic() to ensure that either all changes are saved or none are saved in case of an error
-            # 1: delete the old chunks of this document
+        with transaction.atomic(): 
             document.chunks.all().delete()
-            # 2: create the new chunks with bulk_create
             DocumentChunk.objects.bulk_create([
                 DocumentChunk(
                     document=document,

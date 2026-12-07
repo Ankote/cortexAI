@@ -6,7 +6,9 @@ import AskPanel from "../components/AskPanel";
 import Library from "../components/Library";
 import Logo from "../components/Logo";
 
-const IN_PROGRESS = ["pending", "processing"];
+// A document is finished when it is ready or failed.
+// Anything else (pending, processing, or an unknown status) means "still working".
+const FINISHED = ["ready", "failed"];
 
 export default function Workspace() {
   const { username, logout } = useAuth();
@@ -32,12 +34,13 @@ export default function Workspace() {
   }, [loadDocuments]);
 
   // While a document is being processed, check again every few seconds.
-  const waiting = documents.some((doc) => IN_PROGRESS.includes(doc.status));
+  // An interval keeps going even if one request fails.
+  const waiting = documents.some((doc) => !FINISHED.includes(doc.status));
   useEffect(() => {
     if (!waiting) return undefined;
-    const timer = setTimeout(loadDocuments, POLL_INTERVAL_MS);
-    return () => clearTimeout(timer);
-  }, [waiting, documents, loadDocuments]);
+    const timer = setInterval(loadDocuments, POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [waiting, loadDocuments]);
 
   const hasReady = documents.some((doc) => doc.status === "ready");
 
@@ -60,7 +63,8 @@ export default function Workspace() {
         <Library
           documents={documents}
           loading={loading}
-          onUploaded={(doc) => setDocuments((current) => [doc, ...current])}
+          // After an upload, load the list from the server so we get the real status.
+          onUploaded={() => loadDocuments()}
           onRemoved={(id) => setDocuments((current) => current.filter((d) => d.id !== id))}
           onError={setError}
         />

@@ -13,6 +13,8 @@ from .generation import answer_question
 import logging
 from .llm import LLMError
 from rest_framework.throttling import ScopedRateThrottle
+from django.db import transaction
+from .tasks import process_document_task
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +26,8 @@ class DocumentUploadView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         document = serializer.save(owner=self.request.user)
-        # Process the document after saving
-        process_document(document.id)
+        # process_document(document.id)
+        transaction.on_commit(lambda: process_document_task.delay(document.id))
         document.refresh_from_db()  # Refresh to get updated status and extracted_text
 
 

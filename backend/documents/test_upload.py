@@ -19,7 +19,7 @@ def make_pdf_bytes(pages=3):
 
 
 @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
-@patch("documents.views.process_document")
+@patch("documents.views.process_document_task")
 class UploadValidationTest(APITestCase):
     def setUp(self):
         user = get_user_model().objects.create_user(
@@ -31,12 +31,11 @@ class UploadValidationTest(APITestCase):
     def upload(self, name, content):
         file = SimpleUploadedFile(name, content, content_type="application/pdf")
         return self.client.post(self.url, {"title": "test", "file": file}, format="multipart")
-
-    def test_valid_pdf_is_accepted(self, mock_process):
-        response = self.upload("ok.pdf", make_pdf_bytes(pages=1))
+    def test_valid_pdf_is_accepted(self, mock_task):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.upload("ok.pdf", make_pdf_bytes(pages=1))
         self.assertEqual(response.status_code, 201, response.data)
-        mock_process.assert_called_once()           # processing started
-
+        mock_task.delay.assert_called_once()           # processing was queued                  
     @override_settings(MAX_PDF_PAGES=2)
     def test_too_many_pages_is_rejected(self, mock_process):
         response = self.upload("big.pdf", make_pdf_bytes(pages=3))
