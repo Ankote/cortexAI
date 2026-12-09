@@ -2,12 +2,13 @@
 __pycache__/
 *.py[cod]
 *.sqlite3
-
+.DS_Store
 # Django
 staticfiles/
 media/
 
 # Environment
+.env.prod.example
 .env
 venv/
 .venv/git rm -r --cached --ignore-unmatch backend/backend/media/

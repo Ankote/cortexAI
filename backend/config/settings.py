@@ -28,7 +28,6 @@ LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "fake")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
-
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
 CELERY_TASK_ACKS_LATE = True            # a task is removed from the queue only after it finishes
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1   # one heavy task at a time per worker process
@@ -38,12 +37,19 @@ CELERY_TASK_TIME_LIMIT = 15 * 60        # stop a task that runs for more than 15
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^5t_7vtec@#(g9#g*#zfs73$ugd!ujqz1v*c@+46f523fo5%)i'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-please-change-me")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o
+]
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
 
 
 # Application definition
@@ -72,6 +78,7 @@ REST_FRAMEWORK = {
         "ask": "20/hour",
         "register": "10/hour",
         },
+        "NUM_PROXIES": 1,
 }
 
 SIMPLE_JWT = {
@@ -114,12 +121,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-
-import os
-
-
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
-
 DEBUG = os.environ.get("DJANGO_DEBUG") == "True"
 
 # Database
@@ -179,32 +180,26 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-
-# Use a reliable local SMTP sink (Mailhog) in development, SMTP in production
 if DEBUG:
-    # print("Using development email settings", file=sys.stderr)
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = os.getenv('DEV_EMAIL_HOST', 'smtp.gmail.com')
-    # print("email host:", EMAIL_HOST, file=sys.stderr)
-    EMAIL_PORT = int(os.getenv('DEV_EMAIL_PORT', '587'))
-    # print("email port:", EMAIL_PORT, file=sys.stderr)
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = os.getenv('DEV_EMAIL_USER', 'test')
-    # print("email host user:", EMAIL_HOST_USER, file=sys.stderr)
-    EMAIL_HOST_PASSWORD = os.getenv('DEV_EMAIL_PASSWORD', '')
-    # print("email host password:", EMAIL_HOST_PASSWORD, file=sys.stderr)
+    ...                                   # your dev lines stay as they are
     DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'no-reply@mizan.local')
-    # print("default from email:", DEFAULT_FROM_EMAIL, file=sys.stderr)
+else:
+    # Real email
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_USE_TLS = True
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
 
-    # print("default from email:", EMAIL_BACKEND, file=sys.stderr)
-# else:
-#     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-#     EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
-#     EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-#     EMAIL_USE_TLS = True
-#     EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
-#     EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
-#     DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=config('EMAIL_HOST_USER', default='no-reply@mizan.local'))
+    # Security behind the Caddy proxy (HTTPS)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
